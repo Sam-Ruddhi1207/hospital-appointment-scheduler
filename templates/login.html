@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card auth-card">
+    <h3>System Login</h3>
+    <form method="POST">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required>
+
+        <button type="submit">Login</button>
+    </form>
+    <p class="hint-text">Default Admin: <strong>admin@hospital.com</strong> | Password: <strong>admin123</strong></p>
+</div>
+{% endblock %}

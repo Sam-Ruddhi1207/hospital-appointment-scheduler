@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h3>Find a Doctor & Book Slot</h3>
+    <form method="GET" class="inline-form" style="margin-bottom: 15px;">
+        <input type="text" name="specialization" placeholder="Filter by department (e.g., Dermatology)">
+        <button type="submit">Filter</button>
+        <a href="{{ url_for('patient_dashboard') }}" class="btn-secondary">Reset</a>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Doctor</th>
+                <th>Specialization</th>
+                <th>Fee</th>
+                <th>Select Date & Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doc in doctors %}
+            <tr>
+                <td>Dr. {{ doc.full_name }}</td>
+                <td>{{ doc.specialization }}</td>
+                <td>₹{{ doc.consultation_fee }}</td>
+                <td>
+                    <form action="{{ url_for('book_appointment') }}" method="POST" class="inline-form">
+                        <input type="hidden" name="doctor_id" value="{{ doc.doctor_id }}">
+                        <input type="date" name="appointment_date" required>
+                        <select name="time_slot" required>
+                            {% for slot in time_slots %}
+                            <option value="{{ slot }}">{{ slot }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit">Book Slot</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No doctors available matching your search.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>My Appointments & Prescriptions</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Doctor</th>
+                <th>Date & Time</th>
+                <th>Status</th>
+                <th>Diagnosis & Prescription</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in appointments %}
+            <tr>
+                <td>Dr. {{ app.doctor_name }}<br><small>{{ app.specialization }}</small></td>
+                <td>{{ app.appointment_date }}<br><strong>{{ app.time_slot }}</strong></td>
+                <td><span class="badge {{ app.status | lower }}">{{ app.status }}</span></td>
+                <td>
+                    {% if app.diagnosis %}
+                        <strong>Diagnosis:</strong> {{ app.diagnosis }}<br>
+                        <strong>Rx:</strong> {{ app.prescription }}
+                    {% else %}
+                        <em>Pending consultation</em>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if app.status == 'Scheduled' %}
+                    <form action="{{ url_for('cancel_appointment', appointment_id=app.appointment_id) }}" method="POST">
+                        <button type="submit" class="btn-danger">Cancel</button>
+                    </form>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">You have no booked appointments yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

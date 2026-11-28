@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h3>Patient Appointment Queue</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Patient Details</th>
+                <th>Date & Slot</th>
+                <th>Status</th>
+                <th>Consultation Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in appointments %}
+            <tr>
+                <td><strong>{{ app.patient_name }}</strong><br><small>{{ app.age }} yrs | {{ app.gender }} | {{ app.phone }}</small></td>
+                <td>{{ app.appointment_date }}<br><strong>{{ app.time_slot }}</strong></td>
+                <td><span class="badge {{ app.status | lower }}">{{ app.status }}</span></td>
+                <td>
+                    {% if app.status == 'Scheduled' %}
+                    <form action="{{ url_for('complete_appointment', appointment_id=app.appointment_id) }}" method="POST" class="inline-form">
+                        <input type="text" name="diagnosis" placeholder="Diagnosis" required>
+                        <input type="text" name="prescription" placeholder="Prescription" required>
+                        <button type="submit">Complete Visit</button>
+                    </form>
+                    {% else %}
+                        <em>Completed</em>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No patient appointments scheduled yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
